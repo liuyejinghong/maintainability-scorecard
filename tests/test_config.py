@@ -186,6 +186,24 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(summary["write_interfaces"]["call_names"], ["send"])
         self.assertIsNone(summary["shared_state"]["receiver_attributes"] or None)
 
+    def test_falsy_wrong_type_risk_tiers_and_hotspots_rejected(self) -> None:
+        for key, bad_val in (
+            ("risk_tiers", []),
+            ("risk_tiers", False),
+            ("risk_tiers", None),
+            ("hotspots", False),
+            ("hotspots", []),
+            ("hotspots", None),
+        ):
+            with self.subTest(key=key, bad_val=bad_val):
+                with self.assertRaises(ConfigError):
+                    config_from_dict(
+                        {
+                            "project": {"source_roots": ["src"]},
+                            key: bad_val,
+                        }
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()

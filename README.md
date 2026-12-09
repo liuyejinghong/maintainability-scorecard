@@ -6,7 +6,7 @@
 
 同一个仓库可以选多个提交一起扫，结果按提交并排列在一张表里。重构前留一份底，重构后再扫一次，就能看到结构变化。
 
-可以直接用命令行运行，也可以装成 Claude Code skill，让 Claude 帮你写配置、运行和解读结果。
+可以直接用命令行运行，也可以装成 Antigravity / Claude Code skill，让 Agent 帮你写配置、运行和解读结果。
 
 ## 扫描结果示例
 
@@ -95,21 +95,22 @@
 
 需要 Python 3.11+ 和 `git`，没有第三方依赖。
 
-作为 Claude Code skill 使用：
+作为 Agent skill 安装（Antigravity / Claude Code）：
 
 ```bash
-git clone https://github.com/liuyejinghong/maintainability-scorecard.git \
-  ~/.claude/skills/maintainability-scorecard
+git clone https://github.com/liuyejinghong/maintainability-scorecard.git ~/field-lab/maintainability-scorecard
+ln -s ~/field-lab/maintainability-scorecard ~/.gemini/config/skills/maintainability-scorecard
+ln -s ~/field-lab/maintainability-scorecard ~/.claude/skills/maintainability-scorecard
 ```
 
-然后对 Claude 说：“用 maintainability-scorecard 对比这个仓库 v1.0 和 main 两个版本。”
+然后直接说：“用 maintainability-scorecard 对比这个仓库 v1.0 和 main 两个版本。”
 
 单独使用时，克隆到任意目录即可。
 
 ## 使用
 
 ```bash
-python3 scripts/scorecard.py \
+python3 <skill-dir>/scripts/scorecard.py \
   --repo /path/to/project \
   --config my-scorecard.toml \
   --snapshot before=v1.0 \
@@ -117,6 +118,8 @@ python3 scripts/scorecard.py \
   --json out/scorecard.json \
   --markdown out/scorecard.md
 ```
+
+在仓库根目录直接运行时可将 `<skill-dir>/` 省略为 `scripts/scorecard.py`。
 
 - `--snapshot 名称=提交` 可以写多次，每个提交在结果表里占一列。
 - 只写 `--json` 或 `--markdown` 中的一个也可以；两个都不写时，JSON 输出到终端。
@@ -140,7 +143,7 @@ python3 scripts/scorecard.py \
 | `[shared_state]`、`[write_interfaces]`、`[[custom_counters]]`、`[module_index]` | 按项目配置的指标（可选） |
 | `[[snapshots]]` | 要扫描的提交，也可以在命令行指定 |
 
-配置里写错键名、类型或正则时，工具会直接报错。
+除 `module_index.fixed_file` 必须为绝对路径外，其余配置路径一律仓库相对；写错键名、类型（含 JSON 中 `[]` / `false` / `null` 等假值错误类型）或正则时，工具均直接报错（fail-closed）。
 
 ## 指标怎么算
 
@@ -153,7 +156,7 @@ python3 scripts/scorecard.py \
 | 兼容字样 | 按词边界匹配标识符和字符串，注释不计 |
 | 改动热点 | `git log` 统计每个文件在回看窗口内的提交次数和增删行 |
 
-Markdown 摘要按 ISO/IEC 25010 的可维护性子特性（模块化、可复用性、可分析性、可修改性、可测试性）分组。每个指标的完整口径和解读建议见 [`SKILL.md`](SKILL.md)。
+Markdown 摘要按 ISO/IEC 25010 的可维护性子特性（模块化、可复用性、可分析性、可修改性、可测试性）分组。`SKILL.md` 已按 Antigravity 24 KB 加载上限拆分为精简入口 [`SKILL.md`](SKILL.md) 与完整口径/已知误差/公开模型参考 [`references/metrics-and-approximations.md`](references/metrics-and-approximations.md)。
 
 ## 测试
 

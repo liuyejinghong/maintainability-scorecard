@@ -231,10 +231,10 @@ def config_from_dict(data: dict[str, Any]) -> Config:
     write_interfaces = _write_interfaces_config(data.get("write_interfaces"))
     custom_counters = _custom_counters(data.get("custom_counters", []))
     risk_complexity, risk_own_lines, risk_parameters = _risk_tiers(
-        data.get("risk_tiers")
+        data.get("risk_tiers", {})
     )
     module_index = _module_index_config(data.get("module_index"))
-    hotspots = _hotspots_config(data.get("hotspots"))
+    hotspots = _hotspots_config(data.get("hotspots", {}))
     snapshots = _snapshots(data.get("snapshots", []))
 
     return Config(
@@ -352,7 +352,7 @@ def _positive_int_list(value: Any, where: str) -> tuple[int, ...]:
 
 
 def _risk_tiers(value: Any) -> tuple[tuple[int, ...], tuple[int, ...], tuple[int, ...]]:
-    table = _table(value or {}, "risk_tiers")
+    table = _table(value, "risk_tiers")
     _check_keys(table, {"complexity", "own_lines", "parameters"}, "risk_tiers")
     return (
         _positive_int_list(table.get("complexity", list(DEFAULT_RISK_COMPLEXITY)), "risk_tiers.complexity"),
@@ -383,7 +383,7 @@ def _module_index_config(value: Any) -> ModuleIndexConfig | None:
 
 
 def _hotspots_config(value: Any) -> HotspotsConfig:
-    table = _table(value or {}, "hotspots")
+    table = _table(value, "hotspots")
     _check_keys(table, {"window_days", "exclude_commits", "exclude_subject_regex"}, "hotspots")
     window_days = _positive_int(table.get("window_days", DEFAULT_HOTSPOT_WINDOW_DAYS), "hotspots.window_days")
     exclude_commits = _string_list(table.get("exclude_commits", []), "hotspots.exclude_commits")

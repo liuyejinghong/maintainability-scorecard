@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 - 2026-12-09
+
+- Split detailed per-metric rules, known approximations, and public quality-model references out of `SKILL.md` into `references/metrics-and-approximations.md`, bringing `SKILL.md` well below Antigravity's 24,000-byte load cap with zero specification loss.
+- Fixed fail-closed validation in `scripts/scorecard_config.py` so falsy wrong-type values for `risk_tiers` / `hotspots` (e.g. `[]`, `false`, `null` in JSON configs) raise `ConfigError` instead of silently falling back to defaults.
+- Clarified `module_index.fixed_file` absolute-path rule, `<skill-dir>/scripts/scorecard.py` invocation, and Antigravity installation instructions in `SKILL.md` and `README.md`.
+
 ## 0.1.0 - 2026-11-12
 
 First public release.
